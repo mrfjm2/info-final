@@ -34,6 +34,10 @@ BANK.forEach((q, i) => {
   const nl = q.q.indexOf("\n");
   q.lead = nl >= 0 ? q.q.slice(0, nl) : q.q;
   q.code = nl >= 0 ? q.q.slice(nl + 1) : "";
+  // a question sentence written after the exhibit is shown under the window, not inside it
+  const tail = q.code.match(/\n\n((?:What|Which|The command|How|Why)[^\n]*[?:])$/);
+  q.after = tail ? tail[1] : "";
+  if (tail) q.code = q.code.slice(0, tail.index);
   if (q.type === "mcq" || q.type === "multi") {
     const ps = q.o.map(parseOpt);
     q.opts = ps.map(p => p.t);
@@ -56,6 +60,61 @@ BANK.forEach((q, i) => {
   }
 });
 const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+
+
+/* ---------- exhibits: terminal, Command Prompt, Wireshark and Zenmap windows ---------- */
+// questions.js marks an exhibit with a prefix: §CMD (Windows), §WS{json} (Wireshark),
+// §ZEN{json} (Zenmap). Anything else is shown as a Kali terminal. {{HIDDEN}} draws the
+// red scribble the lecturer used to hide the command.
+const hidden = h => h.replace(/\{\{HIDDEN\}\}/g, '<span class="redact"></span>');
+function kaliLine(l) {
+  let m;
+  if ((m = l.match(/^(root@[\w-]+)(:[^#$]*[#$])(.*)$/))) return `<span class="p-user">${esc(m[1])}</span><span class="p-path">${esc(m[2])}</span>${hidden(esc(m[3]))}`;
+  if ((m = l.match(/^(msf\d?)(?: (\w+)\(([^)]*)\))?( ?> ?)(.*)$/))) return `<span class="p-msf">${m[1]}</span>${m[2] ? ` ${esc(m[2])}(<span class="p-mod">${esc(m[3])}</span>)` : ""}${m[4]}${hidden(esc(m[5]))}`;
+  if ((m = l.match(/^(meterpreter|ftp)( > ?|> ?)(.*)$/))) return `<span class="p-msf">${m[1]}</span>${m[2]}${esc(m[3])}`;
+  if ((m = l.match(/^\[([*+!-])\](.*)$/))) return `<span class="st st-${{"*": "i", "+": "ok", "!": "w", "-": "bad"}[m[1]]}">[${m[1]}]</span>${esc(m[2])}`;
+  return hidden(esc(l));
+}
+function termHTML(code) {
+  const title = (code.match(/^root@([\w-]+)/m) || [0, "kali"])[1];
+  return `<figure class="win kali"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ttl">root@${esc(title)}: ~</span></div><div class="menu">File&nbsp; Edit&nbsp; View&nbsp; Search&nbsp; Terminal&nbsp; Help</div><pre class="kt">${code.split("\n").map(kaliLine).join("\n")}</pre></figure>`;
+}
+function cmdHTML(code) {
+  return `<figure class="win cmd"><div class="bar"><span class="ttl">Command Prompt</span><span class="ctl">&#8212;&nbsp; &#9744;&nbsp; &#10005;</span></div><pre class="ct">${code.split("\n").map(l => hidden(esc(l))).join("\n")}</pre></figure>`;
+}
+function wsColor(proto, info) {
+  if (/\[RST/.test(info)) return "rst";
+  if (/\[(SYN|FIN)/.test(info)) return "syn";
+  return { ARP: "arp", DNS: "udp", UDP: "udp", HTTP: "http", FTP: "tcp", "FTP-DATA": "tcp", TELNET: "tcp", SSH: "tcp", ICMP: "icmp", TCP: "tcp" }[proto] || "tcp";
+}
+function wsHTML(o) {
+  const rows = o.rows.map(r => {
+    const [no, time, src, dst, proto, len, info] = r;
+    return `<tr class="c-${wsColor(proto, info)}${String(no) === String(o.sel) ? " sel" : ""}"><td>${no}</td><td>${esc(time)}</td><td>${esc(src)}</td><td>${esc(dst)}</td><td>${esc(proto)}</td><td>${len}</td><td>${esc(info)}</td></tr>`;
+  }).join("");
+  const det = (o.details || []).map(d => typeof d === "string"
+    ? `<div class="tw">&#9656; ${esc(d)}</div>`
+    : `<div class="tw">&#9662; ${esc(d.t)}</div>${d.items.map(x => `<div class="tw in">${esc(x)}</div>`).join("")}`).join("");
+  return `<figure class="win ws"><div class="bar"><span class="ttl">${esc(o.title || "Capturing from eth0")} - Wireshark</span></div>
+    <div class="menu">File&nbsp; Edit&nbsp; View&nbsp; Go&nbsp; Capture&nbsp; Analyze&nbsp; Statistics&nbsp; Telephony&nbsp; Tools&nbsp; Help</div>
+    <div class="wsf ${o.filter ? "on" : ""}"><span>Filter:</span><span class="box">${o.filter ? esc(o.filter) : "Apply a display filter ..."}</span><span class="act">Expression...&nbsp; Clear&nbsp; Apply</span></div>
+    <div class="wsl"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${det ? `<div class="wsd">${det}</div>` : ""}${o.hex ? `<pre class="wsh">${esc(o.hex.join("\n"))}</pre>` : ""}
+    <div class="wss">Packets: ${o.total || o.rows.length} &middot; Displayed: ${o.rows.length}</div></figure>`;
+}
+function zenHTML(o) {
+  return `<figure class="win zen"><div class="bar"><span class="ttl">Zenmap</span></div><div class="menu">Scan&nbsp; Tools&nbsp; Profile&nbsp; Help</div>
+    <div class="zrow"><span>Target:</span><span class="zin">${esc(o.target)}</span><span>Profile:</span><span class="zin redact-box"><span class="redact"></span></span><span class="zbtn">Scan</span><span class="zbtn">Cancel</span></div>
+    <div class="zrow"><span>Command:</span><span class="zin wide">${esc(o.command)}</span></div>
+    <div class="ztabs"><span class="on">Nmap Output</span><span>Ports / Hosts</span><span>Topology</span><span>Host Details</span><span>Scans</span></div>
+    <pre class="zout">${esc(o.output)}</pre></figure>`;
+}
+function exhibitHTML(code) {
+  if (code.startsWith("§WS")) return wsHTML(JSON.parse(code.slice(3)));
+  if (code.startsWith("§ZEN")) return zenHTML(JSON.parse(code.slice(4)));
+  if (code.startsWith("§CMD")) return cmdHTML(code.slice(4).replace(/^\n/, ""));
+  return termHTML(code);
+}
 
 /* ---------- attempt state ---------- */
 let A = null, view = "home", timerId = null, pickedTok = null, navOpen = false, A_settings = null;
@@ -239,7 +298,7 @@ function keyHTML() {
     if (!list.length) continue;
     h += `<h2 class="keyhead">${UNIT_NAMES[u]} <span class="empty">(${list.length})</span></h2>`;
     list.forEach((q, n) => {
-      h += `<article class="qcard"><div class="qbody"><p class="qtext"><b>${n + 1}.</b> ${esc(q.lead)}</p>${q.code ? `<pre class="term">${esc(q.code)}</pre>` : ""}
+      h += `<article class="qcard"><div class="qbody"><p class="qtext"><b>${n + 1}.</b> ${esc(q.lead)}</p>${q.code ? exhibitHTML(q.code) : ""}${q.after ? `<p class="qtext">${esc(q.after)}</p>` : ""}
         <div class="fb ok"><h4>${q.type === "multi" ? "Answers" : "Answer"}</h4><pre>${esc(answerText(q))}</pre><p><span class="lbl">Why:</span> ${esc(q.why || "")}</p></div></div></article>`;
     });
   }
@@ -280,7 +339,8 @@ function questionCard(i, p, locked, showKey, review) {
     </header>
     <div class="qbody">`;
   h += `<p class="qtext">${esc(q.lead)}</p>`;
-  if (q.code) h += `<pre class="term">${esc(q.code)}</pre>`;
+  if (q.code) h += exhibitHTML(q.code);
+  if (q.after) h += `<p class="qtext">${esc(q.after)}</p>`;
   if (q.type === "mcq" || q.type === "multi") {
     if (q.type === "multi") h += `<p class="hint" style="margin-top:0">Select all that apply. Wrong picks cancel out right ones.</p>`;
     h += optionsHTML(i, p, a, locked, showKey);

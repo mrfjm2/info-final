@@ -1,6 +1,6 @@
 # info-final
 
-Practice for IT6011 Introduction to Information Security, final exam. There are 250 questions: the 116 rebuilt from photos of past papers (the midterm mock, the final exam and the practical sets A, B and C), plus extra ones in the same style. The formats copy Moodle: multiple choice, choose-all, drop-downs, typed commands and build-the-command.
+Practice for IT6011 Introduction to Information Security, final exam. There are 286 questions: the 116 rebuilt from photos of past papers (the midterm mock, the final exam and the practical sets A and B), plus extra ones in the same style. Questions with a screenshot show it the way the exam does: a Kali terminal, a Windows Command Prompt, a Wireshark window with coloured packet rows, details and hex panes, or the Zenmap window. The formats copy Moodle: multiple choice, choose-all, drop-downs, typed commands and build-the-command.
 
 There are five ways to use it:
 
@@ -28,7 +28,7 @@ node scripts/check-questions.mjs   # validates the question bank
 ## Adding a question
 
 ```js
-M("REC", "Question text\noptional terminal output shown under it", ["*correct", "wrong ~~ why it's wrong", "wrong ~~ why"], "why the right one is right");
+M("REC", "Question text\nterminal output, shown as a Kali window (or CMD(...), WS({...}), ZEN({...}))", ["*correct", "wrong ~~ why it's wrong", "wrong ~~ why"], "why the right one is right");
 X("NET", "Choose all ...", ["*right", "*also right", "wrong ~~ why"], "why");
 D("MSF", "Prompt", ["set ", ["*RHOSTS", "LHOST"], " 10.11.12.3"], "why");
 T("CAP", "Type the command ...", ["tcpdump -i lo -X"], "why");
