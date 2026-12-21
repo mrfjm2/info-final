@@ -5,12 +5,17 @@ import vm from "node:vm";
 const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(read("questions.js") + "\n;globalThis.__out = { BANK };", ctx);
+vm.runInContext(read("questions.js") + "\n" + read("lessons.js") + "\n;globalThis.__out = { BANK, LESSONS };", ctx);
 new vm.Script(read("app.js")); // app.js must at least parse
 const html = read("index.html");
-for (const f of ["style.css", "questions.js", "app.js"]) if (!html.includes(`${f}?v=__BUILD__`)) throw new Error(`index.html must load ${f}?v=__BUILD__`);
+for (const f of ["style.css", "questions.js", "lessons.js", "app.js"]) if (!html.includes(`${f}?v=__BUILD__`)) throw new Error(`index.html must load ${f}?v=__BUILD__`);
 
-const { BANK } = ctx.__out;
+const { BANK, LESSONS } = ctx.__out;
+const lessonErrors = [];
+for (const L of LESSONS) {
+  for (const p of L.pick) { const n = BANK.filter(q => q.q.startsWith(p)).length; if (n !== 1) lessonErrors.push(`week ${L.week}: pick "${p.slice(0, 40)}" matches ${n} questions`); }
+  for (const b of L.blocks) if (b.ex && !b.notes?.length) lessonErrors.push(`week ${L.week}: exhibit without notes`);
+}
 const TOPICS = ["SEC", "NET", "CRY", "GPG", "REC", "CAP", "MSF"];
 const EXAM_MIX = { SEC: 5, NET: 4, CRY: 4, GPG: 5, REC: 5, CAP: 4, MSF: 3 };
 const errors = [];
@@ -51,5 +56,6 @@ BANK.forEach((q, i) => {
 const pool = BANK.filter(q => q.src !== "past");
 for (const [t, n] of Object.entries(EXAM_MIX)) if (pool.filter(q => q.t === t).length < n * 2) errors.push(`not enough practice questions for ${t}`);
 
+errors.push(...lessonErrors);
 if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
-console.log(`OK: ${BANK.length} questions (${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}), ${BANK.filter(q => q.src === "past").length} from past papers`);
+console.log(`OK: ${BANK.length} questions (${Object.entries(counts).map(([k, v]) => `${v} ${k}`).join(", ")}), ${BANK.filter(q => q.src === "past").length} from past papers; ${LESSONS.length} lessons (${LESSONS.map(L => `W${L.week}: ${L.blocks.length} blocks`).join(", ")})`);

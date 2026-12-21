@@ -60,6 +60,13 @@ BANK.forEach((q, i) => {
   }
 });
 const byId = Object.fromEntries(BANK.map(q => [q.id, q]));
+// a lesson's mini quiz = its own questions + the bank questions it picks by their opening words
+LESSONS.forEach(L => {
+  const picked = L.pick.map(s => BANK.find(q => q.q.startsWith(s))).filter(Boolean);
+  L.qs = [...new Set([...BANK.filter(q => q.w === L.week), ...picked])];
+});
+const lessonById = Object.fromEntries(LESSONS.map(L => [L.id, L]));
+const quizLabel = L => `IT6011 - Week ${L.week} quiz`;
 
 
 /* ---------- exhibits: terminal, Command Prompt, Wireshark and Zenmap windows ---------- */
@@ -117,6 +124,7 @@ function exhibitHTML(code) {
 }
 
 /* ---------- attempt state ---------- */
+let lesson = null;
 let A = null, view = "home", timerId = null, pickedTok = null, navOpen = false, A_settings = null;
 
 function prep(q) {
@@ -194,7 +202,7 @@ function updateBar() {
     right.innerHTML = `${A.end ? `<span class="chip-timer ${A.end - Date.now() < 300000 ? "low" : ""}" id="timer">${timeText()}</span>` : ""}${view === "quiz" ? `<button class="btn-qnav" data-act="togglenav" aria-expanded="${navOpen}">${A.cur + 1} of ${A.qs.length}</button>` : ""}`;
     prog.hidden = false; prog.firstElementChild.style.width = (100 * answeredCount() / A.qs.length) + "%";
   } else {
-    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : "Final exam practice";
+    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : "Final exam practice";
     right.innerHTML = ""; prog.hidden = true;
   }
 }
@@ -207,10 +215,11 @@ function render() {
   else if (view === "quiz") app.innerHTML = quizHTML();
   else if (view === "summary") app.innerHTML = summaryHTML();
   else if (view === "key") app.innerHTML = keyHTML();
+  else if (view === "lesson") app.innerHTML = lessonHTML();
   else app.innerHTML = reviewHTML();
   updateBar();
   bind();
-  const key = view + ":" + (A ? A.cur : "");
+  const key = view + ":" + (A ? A.cur : "") + (lesson ? lesson.id : "");
   if (key !== lastKey) window.scrollTo(0, 0);
   lastKey = key;
 }
@@ -231,6 +240,17 @@ function homeHTML() {
       <p>${BANK.length} questions: the ${past.length} rebuilt from the photos of past quizzes and finals, plus extra ones in the same style. Every answer has a reason, and every wrong option says why it's wrong.</p>
     </div>
     <div class="hero-sql">${hl("nmap -sS -p 22 192.168.5.5\ntcpdump -i lo -X\nnc -l -p 4567 > received-file.txt\ngpg -o message.gpg -c --cipher-algo AES256 message.txt\ncertutil -hashfile testfile1.txt SHA1")}</div>
+  </section>
+
+  <section class="weeks">
+    <div class="weeks-head"><h2>Learn by week</h2><p>Read the week's lesson, then take its mini quiz. Each lesson follows that week's slides and labs.</p></div>
+    <div class="weekgrid">${LESSONS.map(L => { const b = bestScore(L); return `<div class="weekcard">
+      <span class="wk">Week ${L.week}</span>
+      <h3>${esc(L.title)}</h3>
+      <p class="empty">${L.qs.length} quiz questions${b != null ? ` · best <b style="color:${b >= 60 ? "var(--ok)" : "var(--bad)"}">${b.toFixed(0)}%</b>` : ""}</p>
+      <div class="row"><button class="btn primary" data-lesson="${L.id}">Read lesson</button><button class="btn" data-wquiz="${L.id}">Mini quiz</button></div>
+    </div>`; }).join("")}</div>
+    <p class="empty" style="margin:10px 0 0">Week 6 (Gaining Access) has no lesson here. The Metasploit console and scanner questions are still in the practice topics.</p>
   </section>
 
   <section class="modes">
@@ -284,6 +304,46 @@ function homeHTML() {
   </section>`;
 }
 
+
+function bestScore(L) {
+  const h = store.get(KEY_HIST, []).filter(x => x.label === quizLabel(L));
+  return h.length ? Math.max(...h.map(x => x.p)) : null;
+}
+const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+function blockHTML(b) {
+  if (b.h) return `<h3 class="lh">${inline(b.h)}</h3>`;
+  if (b.p) return `<p>${inline(b.p)}</p>`;
+  if (b.ul) return `<ul class="lul">${b.ul.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
+  if (b.tip) return `<div class="callout tip"><span class="ct">Remember</span>${inline(b.tip)}</div>`;
+  if (b.warn) return `<div class="callout warn"><span class="ct">Watch out</span>${inline(b.warn)}</div>`;
+  if (b.table) {
+    const [head, ...rows] = b.table;
+    return `<div class="ltable"><table><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${/^(gpg|nmap|nc|dig|nslookup|tcpdump|exiftool|whois|dnsrecon) |^-[a-zA-Z]/.test(c) ? `<code>${esc(c)}</code>` : inline(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  }
+  if (b.cmd) return `<div class="lcmd"><div class="hero-sql">${hl(b.cmd)}</div><dl>${b.parts.map(([k, v]) => `<div><dt><code>${esc(k)}</code></dt><dd>${inline(v)}</dd></div>`).join("")}</dl></div>`;
+  if (b.ex) return `<figure class="lex">${exhibitHTML(b.ex)}<figcaption><dl>${b.notes.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inline(v)}</dd></div>`).join("")}</dl></figcaption></figure>`;
+  return "";
+}
+function lessonHTML() {
+  const L = lesson, i = LESSONS.indexOf(L), prev = LESSONS[i - 1], next = LESSONS[i + 1];
+  const heads = L.blocks.filter(b => b.h).map(b => b.h);
+  let n = 0;
+  const body = L.blocks.map(b => b.h ? `<h3 class="lh" id="s${n++}">${inline(b.h)}</h3>` : blockHTML(b)).join("");
+  return `<div class="toolbar"><button class="lnk" data-act="home">Back to home</button><span class="sp"></span><button class="btn primary" data-wquiz="${L.id}">Take the Week ${L.week} quiz</button></div>
+  <article class="lesson">
+    <span class="wk">Week ${L.week}</span>
+    <h1>${esc(L.title)}</h1>
+    <p class="lintro">${inline(L.intro)}</p>
+    <nav class="ltoc">${heads.map((h, k) => `<a href="#s${k}">${inline(h)}</a>`).join("")}</nav>
+    ${body}
+    <div class="lend">
+      <h3>Check what you learned</h3>
+      <p class="empty">${L.qs.length} questions on this week, with instant feedback: past-paper questions from this topic plus new ones from the slides.</p>
+      <div class="row"><button class="btn primary" data-wquiz="${L.id}">Start the mini quiz</button></div>
+    </div>
+    <div class="row lnav">${prev ? `<button class="btn" data-lesson="${prev.id}">Week ${prev.week}: ${esc(prev.title)}</button>` : "<span></span>"}<span class="sp"></span>${next ? `<button class="btn" data-lesson="${next.id}">Week ${next.week}: ${esc(next.title)}</button>` : ""}</div>
+  </article>`;
+}
 
 function answerText(q) {
   if (q.type === "mcq" || q.type === "multi") return q.rights.join("\n");
@@ -497,6 +557,7 @@ function reviewHTML() {
     ${wrongN ? `<button class="btn" data-act="retrywrong">Practise the ${wrongN} I missed</button>` : ""}
     <label class="check-line"><input type="checkbox" id="onlywrong" ${A.onlyWrong ? "checked" : ""}> Only show mistakes</label>
     <span class="sp"></span>
+    ${A.lesson ? `<button class="lnk" data-lesson="${A.lesson}">Back to the lesson</button>` : ""}
     <button class="lnk" data-act="home">Back to home</button>
   </div>
   <div class="rlist">`;
@@ -512,6 +573,9 @@ function bind() {
   document.querySelectorAll("[data-act]").forEach(el => { el.onclick = e => { e.preventDefault(); act(el.dataset.act); }; });
   const app = $("#app");
   app.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { A.cur = +el.dataset.go; pickedTok = null; navOpen = false; view = "quiz"; render(); });
+  document.querySelectorAll("[data-lesson]").forEach(el => el.onclick = e => { e.preventDefault(); openLesson(el.dataset.lesson); });
+  document.querySelectorAll("[data-wquiz]").forEach(el => el.onclick = e => { e.preventDefault(); weekQuiz(el.dataset.wquiz); });
+  app.querySelectorAll(".ltoc a").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); });
   const ow = $("#onlywrong"); if (ow) ow.onchange = () => { A.onlyWrong = ow.checked; render(); };
   if (view !== "quiz") return;
   const i = A.cur, p = A.qs[i];
@@ -563,9 +627,15 @@ function refreshNav() {
 function readSettings() {
   return { units: [...document.querySelectorAll('input[name="u"]:checked')].map(x => x.value), types: [...document.querySelectorAll('input[name="ty"]:checked')].map(x => x.value), n: +$("#howmany").value, past: $("#incpast").checked };
 }
+function openLesson(id) { clearInterval(timerId); A = null; lesson = lessonById[id]; view = "lesson"; render(); }
+function weekQuiz(id) {
+  const L = lessonById[id];
+  startAttempt("practice", shuffle(L.qs), 0, quizLabel(L));
+  A.lesson = L.id;
+}
 const practicePool = s => BANK.filter(q => s.units.includes(q.t) && s.types.includes(q.type) && (s.past || q.src !== "past"));
 function act(a) {
-  if (a === "home") { if (view === "home") return; clearInterval(timerId); A = null; view = "home"; return render(); }
+  if (a === "home") { if (view === "home") return; clearInterval(timerId); A = null; lesson = null; view = "home"; return render(); }
   if (a === "exam") return startAttempt("exam", buildExam(), 60, "IT6011 - Exam simulation");
   if (a === "past") return startAttempt("practice", BANK.filter(q => q.src === "past"), 0, "IT6011 - Past papers");
   if (a === "key") { clearInterval(timerId); A = null; view = "key"; return render(); }
@@ -593,6 +663,7 @@ function act(a) {
   if (a === "back") { view = "quiz"; return render(); }
   if (a === "finish") return finish();
   if (a === "again") {
+    if (A.lesson) return weekQuiz(A.lesson);
     if (A.label.includes("Exam")) return act("exam");
     if (A.label.includes("Past")) return act("past");
     if (A.label.includes("Mistakes")) return act("missed");
