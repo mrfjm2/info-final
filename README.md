@@ -14,7 +14,7 @@ Typed answers are marked like Moodle: spelling, capitals and spacing have to mat
 
 Questions that came from the hands-on lab (Metasploitable 2 port counts, versions, GPG key details) say "Lab task" and the explanation gives the command that produces the answer. Questions whose answer depended on a file only that exam had (John Doe's or Jack's key fingerprint, setC.sig) were left out or turned into "which command" questions. Exploit and payload questions were left out on purpose.
 
-It's plain HTML, CSS and JS in `public/`. The questions live in `public/questions.js`, and the weekly lessons (weeks 4, 5, 8 and 9, each with its own mini quiz) live in `public/lessons.js`. The IBM Plex fonts are hosted in `public/fonts/` (SIL Open Font License), so the site doesn't call any third-party servers.
+It's plain HTML, CSS and JS in `public/`. The questions live in `public/questions.js`, and the weekly lessons (weeks 4, 5, 6, 8 and 9, each with its own mini quiz) live in `public/lessons.js`. The IBM Plex fonts are hosted in `public/fonts/` (SIL Open Font License), so the site doesn't call any third-party servers.
 
 ## Local
 

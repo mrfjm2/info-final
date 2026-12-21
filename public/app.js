@@ -250,7 +250,6 @@ function homeHTML() {
       <p class="empty">${L.qs.length} quiz questions${b != null ? ` · best <b style="color:${b >= 60 ? "var(--ok)" : "var(--bad)"}">${b.toFixed(0)}%</b>` : ""}</p>
       <div class="row"><button class="btn primary" data-lesson="${L.id}">Read lesson</button><button class="btn" data-wquiz="${L.id}">Mini quiz</button></div>
     </div>`; }).join("")}</div>
-    <p class="empty" style="margin:10px 0 0">Week 6 (Gaining Access) has no lesson here. The Metasploit console and scanner questions are still in the practice topics.</p>
   </section>
 
   <section class="modes">
@@ -314,11 +313,11 @@ function blockHTML(b) {
   if (b.h) return `<h3 class="lh">${inline(b.h)}</h3>`;
   if (b.p) return `<p>${inline(b.p)}</p>`;
   if (b.ul) return `<ul class="lul">${b.ul.map(x => `<li>${inline(x)}</li>`).join("")}</ul>`;
-  if (b.tip) return `<div class="callout tip"><span class="ct">Remember</span>${inline(b.tip)}</div>`;
-  if (b.warn) return `<div class="callout warn"><span class="ct">Watch out</span>${inline(b.warn)}</div>`;
+  if (b.tip) return `<div class="callout tip"><span class="co-t">Remember</span>${inline(b.tip)}</div>`;
+  if (b.warn) return `<div class="callout warn"><span class="co-t">Watch out</span>${inline(b.warn)}</div>`;
   if (b.table) {
     const [head, ...rows] = b.table;
-    return `<div class="ltable"><table><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${/^(gpg|nmap|nc|dig|nslookup|tcpdump|exiftool|whois|dnsrecon) |^-[a-zA-Z]/.test(c) ? `<code>${esc(c)}</code>` : inline(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+    return `<div class="ltable"><table><tr>${head.map(c => `<th>${inline(c)}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${/^(gpg|nmap|nc|dig|nslookup|tcpdump|exiftool|whois|dnsrecon|search|use|set|show) |^(msfconsole|help|run|back|exit)$|^-[a-zA-Z]/.test(c) ? `<code>${esc(c)}</code>` : inline(c)}</td>`).join("")}</tr>`).join("")}</table></div>`;
   }
   if (b.cmd) return `<div class="lcmd"><div class="hero-sql">${hl(b.cmd)}</div><dl>${b.parts.map(([k, v]) => `<div><dt><code>${esc(k)}</code></dt><dd>${inline(v)}</dd></div>`).join("")}</dl></div>`;
   if (b.ex) return `<figure class="lex">${exhibitHTML(b.ex)}<figcaption><dl>${b.notes.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${inline(v)}</dd></div>`).join("")}</dl></figcaption></figure>`;
