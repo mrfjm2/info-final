@@ -1,0 +1,44 @@
+# Deploy access for the info-final runner (same pattern as homelab-demo).
+# Can only read/patch the info-final deployment in this namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: info-final-deployer
+  namespace: info-final
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: info-final-deployer
+  namespace: info-final
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["info-final"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: info-final-deployer
+  namespace: info-final
+subjects:
+  - kind: ServiceAccount
+    name: info-final-deployer
+    namespace: info-final
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: info-final-deployer
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: info-final-deployer-token
+  namespace: info-final
+  annotations:
+    kubernetes.io/service-account.name: info-final-deployer
+type: kubernetes.io/service-account-token

@@ -1,0 +1,91 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: info-final
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: info-final
+  namespace: info-final
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: info-final
+  template:
+    metadata:
+      labels:
+        app: info-final
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          # CI replaces this with ghcr.io/mrfjm2/info-final:sha-<commit> on every push to main
+          image: ghcr.io/mrfjm2/info-final:bootstrap
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: info-final
+  namespace: info-final
+spec:
+  type: ClusterIP
+  selector:
+    app: info-final
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+# Traefik (built into K3s) routes the hostname to the service.
+# Same shape as the portfolio Ingress; the Cloudflare Tunnel route points at Traefik.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: info-final
+  namespace: info-final
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: info-final.mrfjm.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: info-final
+                port:
+                  number: 80

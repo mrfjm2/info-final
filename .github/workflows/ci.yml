@@ -1,0 +1,47 @@
+name: InfoSec Final CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate questions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/check-questions.mjs
+
+  publish:
+    needs: [validate]
+    permissions:
+      contents: read
+      packages: write
+    uses: mrfjm2/homelab-ci/.github/workflows/reusable-publish.yml@9da72028d65e2c2316a5dd17014b1b295f208c41
+    with:
+      component: "."
+      image-name: ghcr.io/mrfjm2/info-final
+      push-image: ${{ github.event_name != 'pull_request' }}
+
+  deploy:
+    needs: [publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    permissions:
+      contents: read
+    uses: mrfjm2/homelab-ci/.github/workflows/reusable-deploy-generic.yml@9da72028d65e2c2316a5dd17014b1b295f208c41
+    with:
+      namespace: info-final
+      deployment: info-final
+      container: web
+      image: ghcr.io/mrfjm2/info-final
+      runner-label: info-final-deploy
+      health-url: https://info-final.mrfjm.dev/healthz

@@ -1,0 +1,7 @@
+# Local testing only. Production runs on K3s (see k8s/app.yaml and .github/workflows/ci.yml).
+services:
+  info-final:
+    build: .
+    container_name: info-final
+    ports:
+      - "8090:8080"
