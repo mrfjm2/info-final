@@ -39,13 +39,13 @@ Topics: `SEC`, `NET`, `CRY`, `GPG`, `REC`, `CAP`, `MSF`. `*` marks a correct opt
 
 ## How it ships
 
-This works the same way as db1-final and uses the shared workflows in `mrfjm2/homelab-ci`:
+This works the same way as db1-final. The difference: this repo is public and `mrfjm2/homelab-ci` is private, and GitHub won't let a public repo call a private repo's reusable workflows, so `ci.yml` has its own copy of the publish and deploy steps.
 
 ```
 push to main
   → validate   (scripts/check-questions.mjs)
-  → publish    ghcr.io/mrfjm2/info-final:sha-<commit>   (reusable-publish.yml)
-  → deploy     kubectl set image on K3s + smoke test + rollback   (reusable-deploy-generic.yml)
+  → publish    ghcr.io/mrfjm2/info-final:sha-<commit>   
+  → deploy     kubectl set image on K3s + smoke test + rollback   
 
 Cloudflare Tunnel (TLS) → Traefik (K3s ingress) → Service info-final:80 → pod :8080
 ```

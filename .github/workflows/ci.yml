@@ -1,5 +1,10 @@
 name: InfoSec Final CI/CD
 
+# This repo is public and mrfjm2/homelab-ci is private, and GitHub won't let a
+# public repo call reusable workflows from a private one. So the publish and
+# deploy steps are copied here from homelab-ci@9da7202
+# (reusable-publish.yml and reusable-deploy-generic.yml).
+
 on:
   push:
     branches: [main]
@@ -9,6 +14,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  IMAGE_NAME: ghcr.io/mrfjm2/info-final
 
 jobs:
   validate:
@@ -22,26 +30,103 @@ jobs:
       - run: node scripts/check-questions.mjs
 
   publish:
+    name: Build and publish image
     needs: [validate]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-    uses: mrfjm2/homelab-ci/.github/workflows/reusable-publish.yml@9da72028d65e2c2316a5dd17014b1b295f208c41
-    with:
-      component: "."
-      image-name: ghcr.io/mrfjm2/info-final
-      push-image: ${{ github.event_name != 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build (and push on main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
 
   deploy:
+    name: Deploy to K3s
     needs: [publish]
+    # Only pushes to main reach the self-hosted runner, never pull requests from forks.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: [self-hosted, Linux, X64, info-final-deploy]
+    concurrency:
+      group: k3s-${{ github.repository }}-info-final
+      cancel-in-progress: false
     permissions:
       contents: read
-    uses: mrfjm2/homelab-ci/.github/workflows/reusable-deploy-generic.yml@9da72028d65e2c2316a5dd17014b1b295f208c41
-    with:
-      namespace: info-final
-      deployment: info-final
-      container: web
-      image: ghcr.io/mrfjm2/info-final
-      runner-label: info-final-deploy
-      health-url: https://info-final.mrfjm.dev/healthz
+    env:
+      NAMESPACE: info-final
+      DEPLOYMENT: info-final
+      CONTAINER: web
+      IMAGE: ghcr.io/mrfjm2/info-final:sha-${{ github.sha }}
+      HEALTH_URL: https://info-final.mrfjm.dev/healthz
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Deploy with smoke test and rollback
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          LATEST_SHA="$(
+            curl -fsS --connect-timeout 5 --max-time 20 \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/ref/heads/main" \
+              | python3 -c 'import json,sys; print(json.load(sys.stdin)["object"]["sha"])'
+          )"
+          if [[ "$LATEST_SHA" != "$GITHUB_SHA" ]]; then
+            echo "::notice::Skipping outdated deployment."
+            exit 0
+          fi
+
+          export KUBECONFIG="$HOME/.kube/config"
+          TARGET="deployment/${DEPLOYMENT}"
+
+          OLD_IMAGE="$(
+            kubectl -n "$NAMESPACE" get "$TARGET" -o json \
+              | CONTAINER_NAME="$CONTAINER" python3 -c '
+          import json, os, sys
+          obj = json.load(sys.stdin)
+          matches = [c["image"] for c in obj["spec"]["template"]["spec"]["containers"] if c["name"] == os.environ["CONTAINER_NAME"]]
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one matching container")
+          print(matches[0])
+          '
+          )"
+          echo "Previous image: $OLD_IMAGE"
+          echo "New image: $IMAGE"
+
+          CHANGED=false
+          rollback() {
+            trap - ERR
+            if [[ "$CHANGED" == true ]]; then
+              echo "::warning::Deployment failed; attempting rollback."
+              kubectl -n "$NAMESPACE" set image "$TARGET" "${CONTAINER}=${OLD_IMAGE}" || true
+              kubectl -n "$NAMESPACE" rollout status "$TARGET" --timeout=180s || true
+            fi
+            echo "Deployment failed; verify cluster health."
+            exit 1
+          }
+          trap rollback ERR
+
+          if [[ "$OLD_IMAGE" != "$IMAGE" ]]; then
+            CHANGED=true
+            kubectl -n "$NAMESPACE" set image "$TARGET" "${CONTAINER}=${IMAGE}"
+          fi
+          kubectl -n "$NAMESPACE" rollout status "$TARGET" --timeout=180s
+
+          echo "Running application smoke test..."
+          curl -fsS --retry 3 --retry-delay 2 --connect-timeout 5 --max-time 15 -o /dev/null "$HEALTH_URL"
+          trap - ERR
+          echo "Deployment and smoke test passed."
