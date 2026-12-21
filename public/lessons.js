@@ -6,7 +6,7 @@
 
 const LESSONS = [
 {
-  id: "week-4", week: 4, title: "Information gathering (OSINT) and scanning",
+  id: "week-4", short: "Google dorking, DNS records, WHOIS, tcpdump and Wireshark", week: 4, title: "Information gathering (OSINT) and scanning",
   intro: "Before testing a target, you find out as much as you can about it. First from public sources without touching it (OSINT), then by talking to it directly (scanning). This week also introduces the two tools that watch the traffic: tcpdump and Wireshark.",
   blocks: [
     { h: "What OSINT is" },
@@ -60,7 +60,7 @@ const LESSONS = [
   ]
 },
 {
-  id: "week-5", week: 5, title: "Nmap and Netcat",
+  id: "week-5", short: "Scan types, port states, saving scans, Netcat transfers and banners", week: 5, title: "Nmap and Netcat",
   intro: "This week goes deeper into active reconnaissance with two tools: Nmap to find hosts, open ports, services and operating systems, and Netcat to connect, listen, check ports, grab banners and move files.",
   blocks: [
     { h: "Passive vs active reconnaissance" },
@@ -105,7 +105,7 @@ const LESSONS = [
   ]
 },
 {
-  id: "week-6", week: 6, title: "Gaining access: the concepts",
+  id: "week-6", short: "Exploit vs payload, Meterpreter, LHOST and RHOST, defenses", week: 6, title: "Gaining access: the concepts",
   intro: "Week 6 is where a penetration test moves from finding weaknesses to proving them. This lesson covers the ideas you need for the exam: what exploitation is, its risks, how Metasploit is organized, what the main terms mean and how to defend against it. It doesn't cover the attack steps themselves.",
   blocks: [
     { h: "What exploitation is" },
@@ -152,7 +152,7 @@ const LESSONS = [
   ]
 },
 {
-  id: "week-8", week: 8, title: "Cryptography basics, hashing, salting, steganography and masking",
+  id: "week-8", short: "Ciphers, hashing, salting, steganography and data masking", week: 8, title: "Cryptography basics, hashing, salting, steganography and masking",
   intro: "Unit 3 starts here. You learn what cryptography protects, the classical and modern ways of encrypting, how hashing differs from encryption, why passwords are salted, and two related techniques that aren't encryption: steganography and data masking.",
   blocks: [
     { h: "What cryptography is for" },
@@ -203,7 +203,7 @@ const LESSONS = [
   ]
 },
 {
-  id: "week-9", week: 9, title: "Crypto tools, symmetric and asymmetric encryption with GPG",
+  id: "week-9", short: "GPG symmetric and key pairs, revocation, reading list-packets", week: 9, title: "Crypto tools, symmetric and asymmetric encryption with GPG",
   intro: "This week turns the theory into tools. You see where cryptography is used, how strong authentication works, how signatures prove who sent something, and how to use GPG for both symmetric (password) and asymmetric (key pair) encryption, as in Labs 8a, 8b and 8c.",
   blocks: [
     { h: "Where cryptography is used" },

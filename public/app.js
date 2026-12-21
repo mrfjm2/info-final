@@ -243,22 +243,21 @@ function homeHTML() {
   </section>
 
   <section class="weeks">
-    <div class="weeks-head"><h2>Learn by week</h2><p>Read the week's lesson, then take its mini quiz. Each lesson follows that week's slides and labs.</p></div>
+    <div class="sechead"><h2>Learn by week</h2><p>Read the lesson, then take its mini quiz. Each one follows that week's slides and labs.</p></div>
     <div class="weekgrid">${LESSONS.map(L => { const b = bestScore(L); return `<div class="weekcard">
-      <span class="wk">Week ${L.week}</span>
+      <div class="wc-top"><span class="wc-label">Week</span><span class="wc-n">${L.week}</span>${b != null ? `<span class="wc-best ${b >= 60 ? "ok" : "bad"}">Best ${b.toFixed(0)}%</span>` : ""}</div>
       <h3>${esc(L.title)}</h3>
-      <p class="empty">${L.qs.length} quiz questions${b != null ? ` · best <b style="color:${b >= 60 ? "var(--ok)" : "var(--bad)"}">${b.toFixed(0)}%</b>` : ""}</p>
-      <div class="row"><button class="btn primary" data-lesson="${L.id}">Read lesson</button><button class="btn" data-wquiz="${L.id}">Mini quiz</button></div>
+      <p class="wc-short">${esc(L.short)}</p>
+      <div class="wc-actions"><button class="btn primary" data-lesson="${L.id}">Lesson</button><button class="btn" data-wquiz="${L.id}" title="${L.qs.length} questions">Quiz <span class="wc-q">${L.qs.length}</span></button></div>
     </div>`; }).join("")}</div>
   </section>
 
+  <div class="sechead"><h2>Practise for the exam</h2><p>A timed simulation, practice by topic, or the past papers with their answers.</p></div>
   <section class="modes">
     <div class="mode feature">
       <h2>Exam simulation</h2>
       <p>One question per page, a 60-minute timer and no feedback until you submit, like Moodle. Each attempt draws a new set from every topic.</p>
       <ul class="facts"><li><b>${examN}</b>questions</li><li><b>60</b>minutes</li><li><b>60%</b>to pass</li></ul>
-      <div class="fieldlabel" style="margin-bottom:8px">Questions per topic</div>
-      <div class="bars" style="margin-bottom:16px">${Object.entries(EXAM_MIX).map(([u, n]) => `<div class="bar"><span>${UNIT_SHORT[u]}</span><span class="track"><i style="width:${100 * n / 5}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>
       <ul class="tips">
         <li>Typed commands are marked like Moodle: spelling, capitals and spacing must be exact. <code>-P</code> is not <code>-p</code>.</li>
         <li>Watch for one dash versus two: <code>-cipher-algo</code> is wrong, <code>--cipher-algo</code> is right.</li>
@@ -293,7 +292,7 @@ function homeHTML() {
   <section class="foot">
     <div class="panel">
       <h3>Questions per topic</h3>
-      <div class="bars">${perUnit.map(([u, n]) => `<div class="bar"><span>${UNIT_NAMES[u]}</span><span class="track"><i style="width:${100 * n / maxU}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>
+      <div class="bars">${perUnit.map(([u, n]) => `<div class="bar"><span title="${UNIT_NAMES[u]}">${UNIT_SHORT[u]}</span><span class="track"><i style="width:${100 * n / maxU}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>
       <p class="empty" style="margin:12px 0 0">${cnt(q => q.type === "mcq")} multiple choice, ${cnt(q => q.type === "multi")} choose-all, ${cnt(q => q.type === "dd")} drop-down, ${cnt(q => q.type === "type")} typed and ${cnt(q => q.type === "drag")} build-the-command, plus ${past.length} past-paper questions.</p>
     </div>
     <div class="panel">
@@ -329,19 +328,25 @@ function lessonHTML() {
   let n = 0;
   const body = L.blocks.map(b => b.h ? `<h3 class="lh" id="s${n++}">${inline(b.h)}</h3>` : blockHTML(b)).join("");
   return `<div class="toolbar"><button class="lnk" data-act="home">Back to home</button><span class="sp"></span><button class="btn primary" data-wquiz="${L.id}">Take the Week ${L.week} quiz</button></div>
-  <article class="lesson">
-    <span class="wk">Week ${L.week}</span>
-    <h1>${esc(L.title)}</h1>
-    <p class="lintro">${inline(L.intro)}</p>
-    <nav class="ltoc">${heads.map((h, k) => `<a href="#s${k}">${inline(h)}</a>`).join("")}</nav>
-    ${body}
-    <div class="lend">
-      <h3>Check what you learned</h3>
-      <p class="empty">${L.qs.length} questions on this week, with instant feedback: past-paper questions from this topic plus new ones from the slides.</p>
-      <div class="row"><button class="btn primary" data-wquiz="${L.id}">Start the mini quiz</button></div>
-    </div>
-    <div class="row lnav">${prev ? `<button class="btn" data-lesson="${prev.id}">Week ${prev.week}: ${esc(prev.title)}</button>` : "<span></span>"}<span class="sp"></span>${next ? `<button class="btn" data-lesson="${next.id}">Week ${next.week}: ${esc(next.title)}</button>` : ""}</div>
-  </article>`;
+  <div class="lessonwrap">
+    <aside class="ltoc"><div class="ltoc-in">
+      <div class="ltoc-h">In this lesson</div>
+      <nav>${heads.map((h, k) => `<a href="#s${k}" data-s="${k}">${inline(h)}</a>`).join("")}</nav>
+      <button class="btn primary ltoc-quiz" data-wquiz="${L.id}">Mini quiz, ${L.qs.length} questions</button>
+    </div></aside>
+    <article class="lesson">
+      <span class="wk">Week ${L.week}</span>
+      <h1>${esc(L.title)}</h1>
+      <p class="lintro">${inline(L.intro)}</p>
+      ${body}
+      <div class="lend">
+        <h3>Check what you learned</h3>
+        <p class="empty">${L.qs.length} questions on this week, with instant feedback: past-paper questions from this topic plus new ones from the slides.</p>
+        <div class="row"><button class="btn primary" data-wquiz="${L.id}">Start the mini quiz</button></div>
+      </div>
+      <div class="lnav">${prev ? `<button class="navcard" data-lesson="${prev.id}"><span>Previous: Week ${prev.week}</span><b>${esc(prev.title)}</b></button>` : "<span></span>"}${next ? `<button class="navcard next" data-lesson="${next.id}"><span>Next: Week ${next.week}</span><b>${esc(next.title)}</b></button>` : ""}</div>
+    </article>
+  </div>`;
 }
 
 function answerText(q) {
@@ -574,6 +579,7 @@ function bind() {
   app.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { A.cur = +el.dataset.go; pickedTok = null; navOpen = false; view = "quiz"; render(); });
   document.querySelectorAll("[data-lesson]").forEach(el => el.onclick = e => { e.preventDefault(); openLesson(el.dataset.lesson); });
   document.querySelectorAll("[data-wquiz]").forEach(el => el.onclick = e => { e.preventDefault(); weekQuiz(el.dataset.wquiz); });
+  if (view === "lesson") spy();
   app.querySelectorAll(".ltoc a").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); });
   const ow = $("#onlywrong"); if (ow) ow.onchange = () => { A.onlyWrong = ow.checked; render(); };
   if (view !== "quiz") return;
@@ -625,6 +631,17 @@ function refreshNav() {
 }
 function readSettings() {
   return { units: [...document.querySelectorAll('input[name="u"]:checked')].map(x => x.value), types: [...document.querySelectorAll('input[name="ty"]:checked')].map(x => x.value), n: +$("#howmany").value, past: $("#incpast").checked };
+}
+let spyObs = null;
+function spy() {
+  if (spyObs) spyObs.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  const links = [...document.querySelectorAll(".ltoc a")];
+  spyObs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.classList.toggle("on", a.dataset.s === e.target.id.slice(1)));
+  }), { rootMargin: "-80px 0px -70% 0px" });
+  document.querySelectorAll(".lesson .lh[id]").forEach(h => spyObs.observe(h));
 }
 function openLesson(id) { clearInterval(timerId); A = null; lesson = lessonById[id]; view = "lesson"; render(); }
 function weekQuiz(id) {
