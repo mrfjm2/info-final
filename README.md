@@ -14,7 +14,7 @@ Typed answers are marked like Moodle: spelling, capitals and spacing have to mat
 
 Questions that came from the hands-on lab (Metasploitable 2 port counts, versions, GPG key details) say "Lab task" and the explanation gives the command that produces the answer. Questions whose answer depended on a file only that exam had (John Doe's or Jack's key fingerprint, setC.sig) were left out or turned into "which command" questions. Exploit and payload questions were left out on purpose.
 
-It's plain HTML, CSS and JS in `public/`. The questions live in `public/questions.js`, the weekly lessons in `public/lessons.js`, and the GPG practical simulator in `public/practical.js`, and the Week 4 practical in `public/week4.js`.
+It's plain HTML, CSS and JS in `public/`. The questions live in `public/questions.js`, the weekly lessons in `public/lessons.js`, and the GPG practical simulator in `public/practical.js`, the Week 4 practical in `public/week4.js`, and the Week 5 practical in `public/week5.js`.
 
 ## Local
 

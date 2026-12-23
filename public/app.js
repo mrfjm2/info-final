@@ -205,7 +205,7 @@ function updateBar() {
     right.innerHTML = `${A.end ? `<span class="chip-timer ${A.end - Date.now() < 300000 ? "low" : ""}" id="timer">${timeText()}</span>` : ""}${view === "quiz" ? `<button class="btn-qnav" data-act="togglenav" aria-expanded="${navOpen}">${A.cur + 1} of ${A.qs.length}</button>` : ""}`;
     prog.hidden = false; prog.firstElementChild.style.width = (100 * answeredCount() / A.qs.length) + "%";
   } else {
-    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : "Final exam practice";
+    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : view === "week5lab" ? "Week 5 practical" : "Final exam practice";
     right.innerHTML = ""; prog.hidden = true;
   }
 }
@@ -221,6 +221,7 @@ function render() {
   else if (view === "lesson") app.innerHTML = lessonHTML();
   else if (view === "practical") { PRACTICAL.mount(app); updateBar(); bind(); lastKey = "practical"; window.scrollTo(0, 0); return; }
   else if (view === "week4lab") { WEEK4.mount(app); updateBar(); bind(); lastKey = "week4lab"; window.scrollTo(0, 0); return; }
+  else if (view === "week5lab") { WEEK5.mount(app); updateBar(); bind(); lastKey = "week5lab"; window.scrollTo(0, 0); return; }
   else app.innerHTML = reviewHTML();
   updateBar();
   bind();
@@ -310,6 +311,16 @@ function homeHTML() {
         <h3>Information gathering &amp; scanning</h3>
         <p>Lab 4A + 4B: run nslookup, dig, dnsrecon, whois, theHarvester and exiftool against mit.edu and stanford.edu, then capture Telnet and FTP traffic with tcpdump against Metasploitable2 and read the cleartext passwords. 13 tasks.</p>
         <div class="row"><button class="btn primary" data-act="week4lab">Open the terminal</button></div>
+      </div>
+    </div>
+    <div class="labcard">
+      <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
+        <code>└─$ sudo nmap -sV -O 10.11.12.3</code><code class="pc-g">22/tcp open ssh OpenSSH 4.7p1</code><code>└─$ nc -nv 10.11.12.3 21</code><code class="pc-p">220 (vsFTPd 2.3.4)</code>
+      </div>
+      <div class="lc-body"><span class="wk">Week 5</span>
+        <h3>Nmap &amp; Netcat</h3>
+        <p>Lab 5A + 5B: connect vs SYN scans, service and OS fingerprinting, default vs all-ports (-p-), combining options, then Netcat banner grabbing and a file transfer. 12 tasks against Metasploitable2 and Windows 7.</p>
+        <div class="row"><button class="btn primary" data-act="week5lab">Open the terminal</button></div>
       </div>
     </div>
     <div class="labcard">
@@ -698,6 +709,7 @@ function act(a) {
   if (a === "key") { clearInterval(timerId); A = null; view = "key"; return render(); }
   if (a === "practical") { clearInterval(timerId); A = null; lesson = null; view = "practical"; return render(); }
   if (a === "week4lab") { clearInterval(timerId); A = null; lesson = null; view = "week4lab"; return render(); }
+  if (a === "week5lab") { clearInterval(timerId); A = null; lesson = null; view = "week5lab"; return render(); }
   if (a === "practice") {
     A_settings = readSettings();
     const list = pickN(practicePool(A_settings), A_settings.n);
