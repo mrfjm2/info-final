@@ -296,13 +296,17 @@ function homeHTML() {
         <div><b>${esc(P.title)}</b><span>${esc(P.date)} · ${P.qs.length} questions in the original order${b != null ? ` · best ${b.toFixed(0)}%` : ""}</span></div>
         <button class="btn primary" data-paper="${P.id}">Take it</button>
       </div>`; }).join("")}
+      <div class="paper">
+        <div><b>Final 2023-24 — Part 2 (GPG) practical</b><span>The hands-on GPG section of that exam, as a terminal · 11 tasks</span></div>
+        <button class="btn primary" data-act="practical">Open the terminal</button>
+      </div>
       <div>
         ${missed.length ? `<button class="btn" data-act="missed">Retry ${missed.length} mistake${missed.length === 1 ? "" : "s"}</button><button class="lnk quiet" data-act="clearmissed">Clear mistakes</button>` : `<span class="empty">Questions you get wrong will be saved here to retry.</span>`}
       </div>
     </div>
   </section>
 
-  <div class="sechead"><h2>Practical simulators</h2><p>The hands-on half (Part 1) isn't multiple choice. Rehearse the labs in a terminal that behaves like the real Kali one, week by week.</p></div>
+  <div class="sechead"><h2>Weekly lab simulators</h2><p>The hands-on half (Part 1) isn't multiple choice. Rehearse each week's lab in a terminal that behaves like the real Kali one.</p></div>
   <section class="labgrid">
     <div class="labcard">
       <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
@@ -332,16 +336,6 @@ function homeHTML() {
         <h3>Metasploit enumeration</h3>
         <p>Lab 6a: drive msfconsole — search, use, show options, set RHOSTS, run — with the TCP port scanner, the anonymous FTP-login check and the SMTP/HTTP version scanners against Metasploitable2. Enumeration only; Labs 6b/6c stay at concept level in the Week 6 lesson. 7 tasks.</p>
         <div class="row"><button class="btn primary" data-act="week6lab">Open the terminal</button></div>
-      </div>
-    </div>
-    <div class="labcard">
-      <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
-        <code>└─$ gpg --import tomkey.gpg</code><code class="pc-g">gpg: public key "Tom" imported</code><code>└─$ gpg --edit-key Tom</code><code class="pc-p">gpg&gt; fpr</code>
-      </div>
-      <div class="lc-body"><span class="wk">Weeks 8-9</span>
-        <h3>GPG practical</h3>
-        <p>Part 2 crypto: generate a key pair, export it, make a revocation certificate, import and sign Tom's key, encrypt a message for Tom, decrypt message.gpg and verify setB.sig. 11 tasks with tomkey.gpg, message.gpg and setB.sig already loaded.</p>
-        <div class="row"><button class="btn primary" data-act="practical">Open the terminal</button></div>
       </div>
     </div>
   </section>
