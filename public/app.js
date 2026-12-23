@@ -349,6 +349,16 @@ function homeHTML() {
         <div class="row"><button class="btn primary" data-act="week8lab">Open the terminal</button></div>
       </div>
     </div>
+    <div class="labcard">
+      <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
+        <code>└─$ gpg --full-gen-key</code><code class="pc-g">pub dsa2048 ... [SC]</code><code>└─$ gpg -o secret.gpg --encrypt --recipient Tom …</code><code class="pc-p">gpg --list-packets → algo 16, keyid …</code>
+      </div>
+      <div class="lc-body"><span class="wk">Week 9</span>
+        <h3>GPG: keys &amp; encryption</h3>
+        <p>Labs 8a/8b/8c: symmetric AES256 encrypt/decrypt, generate a DSA/Elgamal key pair, revocation cert, export/import, sign a key, encrypt for a recipient, and read <code>gpg --list-packets</code>. This opens the same GPG terminal that's in the exam section. 11 tasks.</p>
+        <div class="row"><button class="btn primary" data-act="practical">Open the terminal</button></div>
+      </div>
+    </div>
   </section>
 
   <section class="foot">

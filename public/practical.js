@@ -153,11 +153,45 @@ const PRACTICAL = (() => {
     if (has("--symmetric") || has("-c")) return symmetric(outFile, val("--cipher-algo"), positional[0]);
     if (has("--decrypt") || has("-d")) return decrypt(outFile, positional[0]);
     if (has("--verify")) return verify(positional[0]);
-    if (has("--list-packets")) return line("gpg: this practice terminal doesn't parse packets; focus on the task list.", "muted");
+    if (has("--list-packets")) return listPackets(positional[0]);
     if (!args.length) return usage();
     line("gpg: unknown option or nothing to do. Try the hint for this task.", "err");
   }
   function usage() { lines("gpg (GnuPG) 2.2\nUsage: gpg [options] [files]\nSign, check, encrypt or decrypt.", "muted"); }
+  function listPackets(file) {
+    const f = st.files[file];
+    if (!file) return line("gpg: --list-packets needs a file, e.g. gpg --list-packets tom-msg.gpg", "muted");
+    if (!f) return line("gpg: can't open '" + file + "': No such file or directory", "err");
+    if (f.kind === "sym") {
+      lines("gpg: AES256.CFB encrypted data");
+      lines("gpg: encrypted with 1 passphrase");
+      lines(":symkey enc packet: version 4, cipher 9, aead 0, s2k 3, hash 8");
+      lines("\tsalt E02B7F05620B1493, count 44040192 (245)");
+      lines(":encrypted data packet:");
+      lines("\tlength: 90");
+      lines("\tmdc_method: 2");
+      lines(":literal data packet:");
+      lines('\tmode b, created ' + Math.floor(Date.now() / 1000) + ', name="' + file.replace(/\.gpg$/, "") + '"');
+      line("");
+      line("(cipher 9 = AES256; mdc_method 2 = SHA-1 integrity check. s2k turns the passphrase into the key.)", "muted");
+      return;
+    }
+    if (f.kind === "enc") {
+      lines(":pubkey enc packet: version 3, algo 16, keyid " + TOM.keyid);
+      lines("\tdata: [2048 bits]");
+      lines("\tdata: [2048 bits]");
+      lines(":encrypted data packet:");
+      lines("\tlength: 89");
+      lines("\tmdc_method: 2");
+      lines("gpg: encrypted with 2048-bit ELG-E key, ID " + TOM.keyid.slice(-8) + ", created " + TOM.created);
+      line("");
+      line("(algo 16 = ElGamal; keyid = the last 16 hex of the recipient's fingerprint; data [2048 bits] ×2 is the encrypted session key, not the file size.)", "muted");
+      return;
+    }
+    if (f.kind === "sig") { lines(":signature packet: algo 1, keyid " + TOM.keyid + "\n:literal data packet:\n\tmode t, name=\"\""); return; }
+    if (f.kind === "key") { lines(":public key packet:\n\tversion 4, algo 17 (DSA), created ...\n:user ID packet: \"Tom <tom@polytechnic.bh>\""); return; }
+    line("gpg: " + file + ": not an OpenPGP data file", "err");
+  }
 
   function genKey() {
     if (jerry()) { line("gpg: you already created a key in this session. Type 'gpg --list-keys' to see it.", "muted"); return; }
