@@ -66,6 +66,9 @@ LESSONS.forEach(L => {
   L.qs = [...new Set([...BANK.filter(q => q.w === L.week), ...picked])];
 });
 const lessonById = Object.fromEntries(LESSONS.map(L => [L.id, L]));
+PAPERS.forEach(P => { P.qs = P.pick.map(s => BANK.find(q => q.q.startsWith(s))).filter(Boolean); });
+const paperById = Object.fromEntries(PAPERS.map(P => [P.id, P]));
+const paperLabel = P => `IT6011 - ${P.title}`;
 const quizLabel = L => `IT6011 - Week ${L.week} quiz`;
 
 
@@ -237,7 +240,7 @@ function homeHTML() {
   <section class="hero">
     <div>
       <h1>Revise IT6011 with the questions that actually came up.</h1>
-      <p>${BANK.length} questions: the ${past.length} rebuilt from the photos of past quizzes and finals, plus extra ones in the same style. Every answer has a reason, and every wrong option says why it's wrong.</p>
+      <p>${BANK.length} questions: the ${past.length} rebuilt from past quizzes and finals, plus extra ones in the same style. Every answer has a reason, and every wrong option says why it's wrong.</p>
     </div>
     <div class="hero-sql">${hl("nmap -sS -p 22 192.168.5.5\ntcpdump -i lo -X\nnc -l -p 4567 > received-file.txt\ngpg -o message.gpg -c --cipher-algo AES256 message.txt\ncertutil -hashfile testfile1.txt SHA1")}</div>
   </section>
@@ -281,9 +284,15 @@ function homeHTML() {
     </div>
     <div class="mode">
       <h2>Past papers</h2>
-      <p>All ${past.length} questions from the photos: the midterm mock, the final exam and the practical sets, with instant feedback. Or open the answer key to read every question with its answer. Lab tasks are marked, and the explanation says which command gives the answer.</p>
+      <p>All ${past.length} past-paper questions: the midterm mock, the finals and the practical sets, with instant feedback. Or open the answer key to read every question with its answer. Lab tasks are marked, and the explanation says which command gives the answer.</p>
       <div class="row">
         <button class="btn" data-act="past">Start past papers</button><button class="btn" data-act="key">Answer key</button>
+      </div>
+      ${PAPERS.map(P => { const h = store.get(KEY_HIST, []).filter(x => x.label === paperLabel(P)); const b = h.length ? Math.max(...h.map(x => x.p)) : null; return `<div class="paper">
+        <div><b>${esc(P.title)}</b><span>${esc(P.date)} · ${P.qs.length} questions in the original order${b != null ? ` · best ${b.toFixed(0)}%` : ""}</span></div>
+        <button class="btn primary" data-paper="${P.id}">Take it</button>
+      </div>`; }).join("")}
+      <div>
         ${missed.length ? `<button class="btn" data-act="missed">Retry ${missed.length} mistake${missed.length === 1 ? "" : "s"}</button><button class="lnk quiet" data-act="clearmissed">Clear mistakes</button>` : `<span class="empty">Questions you get wrong will be saved here to retry.</span>`}
       </div>
     </div>
@@ -578,6 +587,7 @@ function bind() {
   const app = $("#app");
   app.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { A.cur = +el.dataset.go; pickedTok = null; navOpen = false; view = "quiz"; render(); });
   document.querySelectorAll("[data-lesson]").forEach(el => el.onclick = e => { e.preventDefault(); openLesson(el.dataset.lesson); });
+  document.querySelectorAll("[data-paper]").forEach(el => el.onclick = e => { e.preventDefault(); paperQuiz(el.dataset.paper); });
   document.querySelectorAll("[data-wquiz]").forEach(el => el.onclick = e => { e.preventDefault(); weekQuiz(el.dataset.wquiz); });
   if (view === "lesson") spy();
   app.querySelectorAll(".ltoc a").forEach(a => a.onclick = e => { e.preventDefault(); const t = document.getElementById(a.getAttribute("href").slice(1)); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: "smooth" }); });
@@ -644,6 +654,11 @@ function spy() {
   document.querySelectorAll(".lesson .lh[id]").forEach(h => spyObs.observe(h));
 }
 function openLesson(id) { clearInterval(timerId); A = null; lesson = lessonById[id]; view = "lesson"; render(); }
+function paperQuiz(id) {
+  const P = paperById[id];
+  startAttempt("practice", P.qs.slice(), 0, paperLabel(P));
+  A.paper = P.id;
+}
 function weekQuiz(id) {
   const L = lessonById[id];
   startAttempt("practice", shuffle(L.qs), 0, quizLabel(L));
@@ -680,6 +695,7 @@ function act(a) {
   if (a === "finish") return finish();
   if (a === "again") {
     if (A.lesson) return weekQuiz(A.lesson);
+    if (A.paper) return paperQuiz(A.paper);
     if (A.label.includes("Exam")) return act("exam");
     if (A.label.includes("Past")) return act("past");
     if (A.label.includes("Mistakes")) return act("missed");

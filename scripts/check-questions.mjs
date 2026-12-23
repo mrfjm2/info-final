@@ -5,13 +5,14 @@ import vm from "node:vm";
 const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), "utf8");
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(read("questions.js") + "\n" + read("lessons.js") + "\n;globalThis.__out = { BANK, LESSONS };", ctx);
+vm.runInContext(read("questions.js") + "\n" + read("lessons.js") + "\n;globalThis.__out = { BANK, LESSONS, PAPERS };", ctx);
 new vm.Script(read("app.js")); // app.js must at least parse
 const html = read("index.html");
 for (const f of ["style.css", "questions.js", "lessons.js", "app.js"]) if (!html.includes(`${f}?v=__BUILD__`)) throw new Error(`index.html must load ${f}?v=__BUILD__`);
 
-const { BANK, LESSONS } = ctx.__out;
+const { BANK, LESSONS, PAPERS } = ctx.__out;
 const lessonErrors = [];
+for (const P of PAPERS) for (const p of P.pick) { const n = BANK.filter(q => q.q.startsWith(p)).length; if (n !== 1) lessonErrors.push(`paper ${P.id}: pick "${p.slice(0, 40)}" matches ${n} questions`); }
 for (const L of LESSONS) {
   for (const p of L.pick) { const n = BANK.filter(q => q.q.startsWith(p)).length; if (n !== 1) lessonErrors.push(`week ${L.week}: pick "${p.slice(0, 40)}" matches ${n} questions`); }
   for (const b of L.blocks) if (b.ex && !b.notes?.length) lessonErrors.push(`week ${L.week}: exhibit without notes`);
