@@ -205,7 +205,7 @@ function updateBar() {
     right.innerHTML = `${A.end ? `<span class="chip-timer ${A.end - Date.now() < 300000 ? "low" : ""}" id="timer">${timeText()}</span>` : ""}${view === "quiz" ? `<button class="btn-qnav" data-act="togglenav" aria-expanded="${navOpen}">${A.cur + 1} of ${A.qs.length}</button>` : ""}`;
     prog.hidden = false; prog.firstElementChild.style.width = (100 * answeredCount() / A.qs.length) + "%";
   } else {
-    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : view === "week5lab" ? "Week 5 practical" : "Final exam practice";
+    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : view === "week5lab" ? "Week 5 practical" : view === "week6lab" ? "Week 6 practical" : "Final exam practice";
     right.innerHTML = ""; prog.hidden = true;
   }
 }
@@ -222,6 +222,7 @@ function render() {
   else if (view === "practical") { PRACTICAL.mount(app); updateBar(); bind(); lastKey = "practical"; window.scrollTo(0, 0); return; }
   else if (view === "week4lab") { WEEK4.mount(app); updateBar(); bind(); lastKey = "week4lab"; window.scrollTo(0, 0); return; }
   else if (view === "week5lab") { WEEK5.mount(app); updateBar(); bind(); lastKey = "week5lab"; window.scrollTo(0, 0); return; }
+  else if (view === "week6lab") { WEEK6.mount(app); updateBar(); bind(); lastKey = "week6lab"; window.scrollTo(0, 0); return; }
   else app.innerHTML = reviewHTML();
   updateBar();
   bind();
@@ -321,6 +322,16 @@ function homeHTML() {
         <h3>Nmap &amp; Netcat</h3>
         <p>Lab 5A + 5B: connect vs SYN scans, service and OS fingerprinting, default vs all-ports (-p-), combining options, then Netcat banner grabbing and a file transfer. 12 tasks against Metasploitable2 and Windows 7.</p>
         <div class="row"><button class="btn primary" data-act="week5lab">Open the terminal</button></div>
+      </div>
+    </div>
+    <div class="labcard">
+      <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
+        <code>msf6 > use auxiliary/scanner/portscan/tcp</code><code>msf6 auxiliary(portscan/tcp) > set RHOSTS 10.11.12.3</code><code class="pc-g">[+] 10.11.12.3:21 - TCP OPEN</code><code class="pc-p">[*] Auxiliary module execution completed</code>
+      </div>
+      <div class="lc-body"><span class="wk">Week 6</span>
+        <h3>Metasploit enumeration</h3>
+        <p>Lab 6a: drive msfconsole — search, use, show options, set RHOSTS, run — with the TCP port scanner, the anonymous FTP-login check and the SMTP/HTTP version scanners against Metasploitable2. Enumeration only; Labs 6b/6c stay at concept level in the Week 6 lesson. 7 tasks.</p>
+        <div class="row"><button class="btn primary" data-act="week6lab">Open the terminal</button></div>
       </div>
     </div>
     <div class="labcard">
@@ -710,6 +721,7 @@ function act(a) {
   if (a === "practical") { clearInterval(timerId); A = null; lesson = null; view = "practical"; return render(); }
   if (a === "week4lab") { clearInterval(timerId); A = null; lesson = null; view = "week4lab"; return render(); }
   if (a === "week5lab") { clearInterval(timerId); A = null; lesson = null; view = "week5lab"; return render(); }
+  if (a === "week6lab") { clearInterval(timerId); A = null; lesson = null; view = "week6lab"; return render(); }
   if (a === "practice") {
     A_settings = readSettings();
     const list = pickN(practicePool(A_settings), A_settings.n);
