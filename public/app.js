@@ -205,7 +205,7 @@ function updateBar() {
     right.innerHTML = `${A.end ? `<span class="chip-timer ${A.end - Date.now() < 300000 ? "low" : ""}" id="timer">${timeText()}</span>` : ""}${view === "quiz" ? `<button class="btn-qnav" data-act="togglenav" aria-expanded="${navOpen}">${A.cur + 1} of ${A.qs.length}</button>` : ""}`;
     prog.hidden = false; prog.firstElementChild.style.width = (100 * answeredCount() / A.qs.length) + "%";
   } else {
-    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : view === "week5lab" ? "Week 5 practical" : view === "week6lab" ? "Week 6 practical" : view === "week7lab" ? "Week 7 practical" : "Final exam practice";
+    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : view === "week4lab" ? "Week 4 practical" : view === "week5lab" ? "Week 5 practical" : view === "week6lab" ? "Week 6 practical" : view === "week8lab" ? "Week 8 practical" : "Final exam practice";
     right.innerHTML = ""; prog.hidden = true;
   }
 }
@@ -223,7 +223,7 @@ function render() {
   else if (view === "week4lab") { WEEK4.mount(app); updateBar(); bind(); lastKey = "week4lab"; window.scrollTo(0, 0); return; }
   else if (view === "week5lab") { WEEK5.mount(app); updateBar(); bind(); lastKey = "week5lab"; window.scrollTo(0, 0); return; }
   else if (view === "week6lab") { WEEK6.mount(app); updateBar(); bind(); lastKey = "week6lab"; window.scrollTo(0, 0); return; }
-  else if (view === "week7lab") { WEEK7.mount(app); updateBar(); bind(); lastKey = "week7lab"; window.scrollTo(0, 0); return; }
+  else if (view === "week8lab") { WEEK8.mount(app); updateBar(); bind(); lastKey = "week8lab"; window.scrollTo(0, 0); return; }
   else app.innerHTML = reviewHTML();
   updateBar();
   bind();
@@ -343,10 +343,10 @@ function homeHTML() {
       <div class="lc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
         <code>└─$ sha256sum message.txt</code><code class="pc-g">bd8067e0...06709445  message.txt</code><code>└─$ python3 demo_bcrypt.py</code><code class="pc-p">$2b$12$... (unique salt each run)</code>
       </div>
-      <div class="lc-body"><span class="wk">Week 7</span>
+      <div class="lc-body"><span class="wk">Week 8</span>
         <h3>Cryptography basics</h3>
         <p>The crypto-basics lab: SHA-256 hashing with the avalanche effect (real hashes — change a character and watch the digest flip), bcrypt salting, data masking of a student CSV, the certutil/shasum variants, and decoding a steganography image. 7 tasks.</p>
-        <div class="row"><button class="btn primary" data-act="week7lab">Open the terminal</button></div>
+        <div class="row"><button class="btn primary" data-act="week8lab">Open the terminal</button></div>
       </div>
     </div>
   </section>
@@ -727,7 +727,7 @@ function act(a) {
   if (a === "week4lab") { clearInterval(timerId); A = null; lesson = null; view = "week4lab"; return render(); }
   if (a === "week5lab") { clearInterval(timerId); A = null; lesson = null; view = "week5lab"; return render(); }
   if (a === "week6lab") { clearInterval(timerId); A = null; lesson = null; view = "week6lab"; return render(); }
-  if (a === "week7lab") { clearInterval(timerId); A = null; lesson = null; view = "week7lab"; return render(); }
+  if (a === "week8lab") { clearInterval(timerId); A = null; lesson = null; view = "week8lab"; return render(); }
   if (a === "practice") {
     A_settings = readSettings();
     const list = pickN(practicePool(A_settings), A_settings.n);

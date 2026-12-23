@@ -1,8 +1,8 @@
-/* IT6011 Week 7 practical — Cryptography basics (hashing, bcrypt salting, data masking, stego).
+/* IT6011 Week 8 practical — Cryptography basics (hashing, bcrypt salting, data masking, stego).
    A pretend Kali terminal. sha256sum / shasum compute REAL SHA-256, so the avalanche effect works
    on any message you type. bcrypt is simulated (random salt each run). Teaching model. */
 
-const WEEK7 = (() => {
+const WEEK8 = (() => {
   /* ---- real SHA-256 (sync) ---- */
   function sha256(str) {
     function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
@@ -89,7 +89,7 @@ const WEEK7 = (() => {
 
   function help() {
     lines([
-      "Week 7 practice terminal — cryptography basics. Commands:",
+      "Week 8 practice terminal — cryptography basics. Commands:",
       "  echo \"text\" > file      create a file",
       "  sha256sum file          real SHA-256 (try changing one character — the hash changes completely)",
       "  shasum -a 256 file      same, the Linux 'Hashing Activity 2' way",
@@ -226,7 +226,7 @@ const WEEK7 = (() => {
   function renderTasks() {
     const el = document.getElementById("ptasks"); if (!el) return;
     const n = TASKS.filter(t => st.done[t.id]).length;
-    el.innerHTML = '<div class="pt-head"><b>Week 7 tasks</b><span>' + n + " / " + TASKS.length + "</span></div>" +
+    el.innerHTML = '<div class="pt-head"><b>Week 8 tasks</b><span>' + n + " / " + TASKS.length + "</span></div>" +
       '<div class="pt-bar"><i style="width:' + (100 * n / TASKS.length) + '%"></i></div>' +
       TASKS.map((t, i) => '<div class="pt ' + (st.done[t.id] ? "ok" : "") + '"><div class="pt-t"><span class="pt-ck">' + (st.done[t.id] ? "✓" : (i + 1)) + "</span>" + esc(t.t) + "</div><div class=\"pt-d\">" + esc(t.d) + "</div><details><summary>Show command</summary><pre>" + esc(t.sol) + "</pre></details></div>").join("");
   }
@@ -240,7 +240,7 @@ const WEEK7 = (() => {
       '<input id="pin" class="pin" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off"></div></div>' +
       '<aside class="paside" id="ptasks"></aside></div>';
     st.out = document.getElementById("pout"); st.input = document.getElementById("pin"); st.promptEl = document.getElementById("pprompt");
-    lines("Week 7 practical — Cryptography basics: hashing, bcrypt salting, data masking and steganography.", "muted");
+    lines("Week 8 practical — Cryptography basics: hashing, bcrypt salting, data masking and steganography.", "muted");
     lines("Already in ~/lab: my_document.docx, tux.png, students.csv, demo_bcrypt.py, mask_students.py.", "muted");
     lines("sha256sum computes a real hash, so change one character and watch the whole digest change. Type 'help' for commands.", "muted");
     line("");
