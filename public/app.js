@@ -205,7 +205,7 @@ function updateBar() {
     right.innerHTML = `${A.end ? `<span class="chip-timer ${A.end - Date.now() < 300000 ? "low" : ""}" id="timer">${timeText()}</span>` : ""}${view === "quiz" ? `<button class="btn-qnav" data-act="togglenav" aria-expanded="${navOpen}">${A.cur + 1} of ${A.qs.length}</button>` : ""}`;
     prog.hidden = false; prog.firstElementChild.style.width = (100 * answeredCount() / A.qs.length) + "%";
   } else {
-    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : "Final exam practice";
+    sub.textContent = view === "review" ? A.label + ", results" : view === "key" ? "Past papers, answer key" : view === "lesson" ? `Week ${lesson.week} lesson` : view === "practical" ? "GPG practical simulator" : "Final exam practice";
     right.innerHTML = ""; prog.hidden = true;
   }
 }
@@ -219,6 +219,7 @@ function render() {
   else if (view === "summary") app.innerHTML = summaryHTML();
   else if (view === "key") app.innerHTML = keyHTML();
   else if (view === "lesson") app.innerHTML = lessonHTML();
+  else if (view === "practical") { PRACTICAL.mount(app); updateBar(); bind(); lastKey = "practical"; window.scrollTo(0, 0); return; }
   else app.innerHTML = reviewHTML();
   updateBar();
   bind();
@@ -295,6 +296,18 @@ function homeHTML() {
       <div>
         ${missed.length ? `<button class="btn" data-act="missed">Retry ${missed.length} mistake${missed.length === 1 ? "" : "s"}</button><button class="lnk quiet" data-act="clearmissed">Clear mistakes</button>` : `<span class="empty">Questions you get wrong will be saved here to retry.</span>`}
       </div>
+    </div>
+  </section>
+
+  <div class="sechead"><h2>Part 2, hands-on</h2><p>The GPG practical isn't multiple choice. Practise it in a terminal that behaves like the real one.</p></div>
+  <section class="practcard">
+    <div class="pc-term"><span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
+      <code>root@kali:~# gpg --import tomkey.gpg</code><code class="pc-g">gpg: key ...: public key "Tom" imported</code><code>root@kali:~# gpg --edit-key Tom</code><code class="pc-p">gpg&gt; fpr</code>
+    </div>
+    <div class="pc-body">
+      <h2>GPG practical simulator</h2>
+      <p>A pretend Kali terminal with tomkey.gpg, message.gpg and setB.sig already in it. You type the real gpg commands: generate a key pair, export it, make a revocation certificate, import and sign Tom's key, encrypt a message for Tom, decrypt message.gpg and verify setB.sig. It walks you through all 11 Part 2 tasks and checks each one off.</p>
+      <div class="row"><button class="btn primary" data-act="practical">Open the terminal</button></div>
     </div>
   </section>
 
@@ -670,6 +683,7 @@ function act(a) {
   if (a === "exam") return startAttempt("exam", buildExam(), 60, "IT6011 - Exam simulation");
   if (a === "past") return startAttempt("practice", BANK.filter(q => q.src === "past"), 0, "IT6011 - Past papers");
   if (a === "key") { clearInterval(timerId); A = null; view = "key"; return render(); }
+  if (a === "practical") { clearInterval(timerId); A = null; lesson = null; view = "practical"; return render(); }
   if (a === "practice") {
     A_settings = readSettings();
     const list = pickN(practicePool(A_settings), A_settings.n);
