@@ -52,19 +52,41 @@ button,.opt,.tok,.drop,select,a{touch-action:manipulation}
 .lnk.quiet{color:var(--muted);font-weight:400}
 
 /* ---------- home ---------- */
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:end;margin:6px 0 26px}
-.hero h1{font-size:40px;line-height:1.1;font-weight:700;margin:0 0 10px;letter-spacing:-.6px}
-.hero p{margin:0;color:var(--ink-2);font-size:17px;max-width:56ch}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;align-items:center;margin:14px 0 32px}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--brand-soft);color:var(--brand-dk);font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;margin-bottom:16px}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand)}
+.hero h1{font-size:44px;line-height:1.06;font-weight:700;margin:0 0 14px;letter-spacing:-1px}
+.hero p{margin:0;color:var(--ink-2);font-size:17px;max-width:50ch;line-height:1.55}
+.hero-stats{display:flex;flex-wrap:wrap;gap:16px 34px;margin-top:24px}
+.hero-stats b{display:block;font-size:26px;font-weight:700;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero-stats span{font-size:13px;color:var(--muted)}
+.hero-term{background:#0d1526;border-radius:var(--r-lg);padding:16px 18px 20px;font-family:var(--mono);font-size:13px;line-height:1.7;display:flex;flex-direction:column;gap:6px;position:relative;box-shadow:0 20px 46px rgba(20,33,61,.24)}
+.hero-term .pc-dot{position:absolute;top:15px;width:11px;height:11px;border-radius:50%;background:#ff5f56}
+.hero-term .pc-dot:nth-child(2){left:33px;background:#ffbd2e}
+.hero-term .pc-dot:nth-child(3){left:51px;background:#27c93f}
+.hero-term .pc-dot:first-child{left:15px}
+.hero-term code{display:block;color:#e6edf3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-term code:first-of-type{margin-top:22px}
+.hero-term .pc-g{color:#4ec9a0}
+.hero-term .pc-p{color:#d7ba7d}
 .hero-sql{font-family:var(--mono);font-size:14px;line-height:1.7;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:var(--r-md);padding:14px 16px;color:var(--ink);overflow-x:auto;white-space:pre}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .mode{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 22px;display:flex;flex-direction:column}
-.mode.feature{grid-row:span 2;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
+.mode.feature{grid-row:span 2;background:var(--ink);border-color:var(--ink);box-shadow:0 16px 34px rgba(20,33,61,.2)}
 .mode h2{font-size:20px;margin:0 0 6px;font-weight:600}
 .mode p{margin:0 0 14px;color:var(--ink-2);font-size:15px}
 .mode .facts{list-style:none;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .mode .facts li{background:var(--page);border-radius:var(--r-md);padding:10px 12px;font-size:13px;color:var(--ink-2)}
 .mode .facts b{display:block;font-size:22px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
 .mode .grow{flex:1}
+.mode.feature h2{color:#fff}
+.mode.feature>p{color:#c3ccdb}
+.mode.feature .facts li{background:rgba(255,255,255,.06);color:#aeb9cc}
+.mode.feature .facts b{color:#fff}
+.mode.feature .tips{color:#b7c2d4}
+.mode.feature .tips code{background:rgba(255,255,255,.1);color:#e6ecf5}
+.labcard{transition:border-color .15s,box-shadow .15s,transform .15s}
+.labcard:hover{border-color:var(--line-2);box-shadow:0 8px 22px rgba(20,33,61,.08);transform:translateY(-2px)}
 .tips{margin:0 0 18px;padding-left:18px;color:var(--ink-2);font-size:14.5px;display:grid;gap:6px}
 .tips code{font-family:var(--mono);font-size:13px;background:var(--page);padding:1px 5px;border-radius:4px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
@@ -258,9 +280,11 @@ table.sum th{font-size:13px;color:var(--muted);font-weight:600}
   .brand b{font-size:15px}
   .qnav{top:55px}
   .wrap{padding:14px 10px 100px}
-  .hero h1{font-size:26px}
+  .hero h1{font-size:26px;letter-spacing:-.6px}
   .hero p{font-size:16px}
   .hero-sql{font-size:12.5px}
+  .hero-term{font-size:11.5px}
+  .hero-stats b{font-size:22px}
   .mode{padding:16px}
   .mode .facts b{font-size:19px}
   .panel{padding:16px}

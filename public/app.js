@@ -243,11 +243,25 @@ function homeHTML() {
   const examN = Object.values(EXAM_MIX).reduce((x, y) => x + y, 0);
   return `
   <section class="hero">
-    <div>
+    <div class="hero-main">
+      <span class="eyebrow">Built from the real past papers</span>
       <h1>Revise IT6011 with the questions that actually came up.</h1>
       <p>${BANK.length} questions: the ${past.length} rebuilt from past quizzes and finals, plus extra ones in the same style. Every answer has a reason, and every wrong option says why it's wrong.</p>
+      <div class="hero-stats">
+        <div><b>${BANK.length}</b><span>questions</span></div>
+        <div><b>5</b><span>lab simulators</span></div>
+        <div><b>2023-24</b><span>final, full paper</span></div>
+      </div>
     </div>
-    <div class="hero-sql">${hl("nmap -sS -p 22 192.168.5.5\ntcpdump -i lo -X\nnc -l -p 4567 > received-file.txt\ngpg -o message.gpg -c --cipher-algo AES256 message.txt\ncertutil -hashfile testfile1.txt SHA1")}</div>
+    <div class="hero-term">
+      <span class="pc-dot"></span><span class="pc-dot"></span><span class="pc-dot"></span>
+      <code>└─$ nmap -sV 10.11.12.3</code>
+      <code class="pc-g">21/tcp open ftp vsftpd 2.3.4</code>
+      <code>└─$ nc -nv 10.11.12.3 21</code>
+      <code class="pc-p">220 (vsFTPd 2.3.4)</code>
+      <code>└─$ gpg --list-packets message.gpg</code>
+      <code class="pc-g">algo 16 · keyid BD3C…1A10</code>
+    </div>
   </section>
 
   <section class="weeks">
